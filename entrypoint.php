@@ -120,8 +120,8 @@ if ($changedFiles) {
     $message = sprintf('Pushing git commit with "%s" message to "%s"', $commitMessage, $config->getBranch());
     note($message);
 
-    exec("git commit --message '{$commitMessage}'");
-    exec('git push --quiet origin ' . $config->getBranch());
+    exec_or_fail('git commit --message ' . escapeshellarg($commitMessage), 'Failed to commit the split package');
+    exec_or_fail('git push --quiet origin ' . escapeshellarg($config->getBranch()), 'Failed to push the split package');
 
     // Update last commit hash since we just pushed a new commit
     $latestCommitHash = getLatestCommitHash();
@@ -192,6 +192,21 @@ function exec_with_note(string $commandLine): void
 }
 
 
+/**
+ * Stops the action when the command fails, so a split that publishes nothing never reports success.
+ */
+function exec_or_fail(string $commandLine, string $failureMessage): void
+{
+    exec($commandLine . ' 2>&1', $outputLines, $exitCode);
+    echo implode(PHP_EOL, $outputLines) . PHP_EOL;
+
+    if ($exitCode !== 0) {
+        error($failureMessage);
+        exit($exitCode);
+    }
+}
+
+
 function exec_with_output_print(string $commandLine): void
 {
     exec($commandLine, $outputLines);
@@ -202,11 +217,11 @@ function exec_with_output_print(string $commandLine): void
 function setupGitCredentials(Config $config): void
 {
     if ($config->getUserName()) {
-        exec('git config --global user.name ' . $config->getUserName());
+        exec('git config --global user.name ' . escapeshellarg($config->getUserName()));
     }
 
     if ($config->getUserEmail()) {
-        exec('git config --global user.email ' . $config->getUserEmail());
+        exec('git config --global user.email ' . escapeshellarg($config->getUserEmail()));
     }
 }
 
