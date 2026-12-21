@@ -219,7 +219,8 @@ function setupGitCredentials(Config $config, string $repository): void
     putenv('GIT_CONFIG_KEY_1=credential.useHttpPath');
     putenv('GIT_CONFIG_VALUE_1=true');
     putenv('GIT_CONFIG_KEY_2=credential.' . $repository . '.helper');
-    putenv(<<<'HELPER'
+    putenv(
+        <<<'HELPER'
 GIT_CONFIG_VALUE_2=!f() { if test "$1" = get; then printf 'username=%s\npassword=%s\n' "$SPLIT_USERNAME" "$SPLIT_PASSWORD"; fi; }; f
 HELPER
     );
