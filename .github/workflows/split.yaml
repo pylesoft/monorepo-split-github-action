@@ -2,37 +2,20 @@ name: Split Test
 
 on:
     push:
-        branches:
-            - main
-
-        # see https://github.community/t/how-to-run-github-actions-workflow-only-for-new-tags/16075/10?u=tomasvotruba
-        tags:
-            - '*'
-
-    pull_request: null
-
+        branches: [main]
+        tags: ['*']
+    pull_request:
     release:
         types: [created]
+
+permissions:
+    contents: read
 
 jobs:
     split_test:
         runs-on: ubuntu-latest
-
         steps:
-            -
-                uses: actions/checkout@v2
-
-            -
-                # run action.yaml in the root directory
-                # see https://github.community/t/self-reference-an-action-for-testing/17891
-                uses: "./"
-                env:
-                    GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
-                with:
-                    package_directory: 'tests/packages/some-package'
-                    repository_organization: 'symplify'
-                    repository_name: 'monorepo-split-github-action-test'
-
-                    # change to use that should be signed under the split commit
-                    user_name: 'kaizen-ci'
-                    user_email: 'info@kaizen-ci.org'
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - run: bash tests/split.sh
